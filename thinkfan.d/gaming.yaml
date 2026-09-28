@@ -1,0 +1,19 @@
+##############################################################################
+# thinkfan Gaming Profile - Aggressive cooling for gaming
+# Lower thresholds, higher fan speeds
+##############################################################################
+
+sensors:
+  - hwmon: /sys/class/hwmon
+    name: thinkpad
+    indices: [1, 5]
+
+fans:
+  - tpacpi: /proc/acpi/ibm/fan
+
+levels:
+  - [3,      0,  45]
+  - [5,     40,  55]
+  - [7,     50,  65]
+  - ["level disengaged", 60, 70]
+  - ["level full-speed",   65, 255]
