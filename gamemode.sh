@@ -22,6 +22,7 @@ case "$1" in
     fi
     tlpctl set "$state"
 
+    cp /etc/throttled.d/gaming.conf /etc/throttled.conf
     cp /etc/thinkfan.d/gaming.yaml /etc/thinkfan.yaml
     systemctl reload thinkfan
     ;;
@@ -32,6 +33,7 @@ case "$1" in
       rm "$statefile"
     fi
 
+    cp /etc/throttled.d/cold.conf /etc/throttled.conf
     cp /etc/thinkfan.d/quiet.yaml /etc/thinkfan.yaml
     systemctl reload thinkfan
     ;;
