@@ -11,14 +11,16 @@ polkit.addRule(function(action, subject) {
     const allowedUnits = [
         "tlp.service",
         "tlp-pd.service",
-        "throttled.service"
+        "throttled.service",
         "thinkfan.service"
     ];
 
     const allowedVerbs = [
         "start",
         "stop",
-        "reset-failed"
+        "reset-failed",
+        "restart",
+        "reload"
     ];
 
     if (allowedUnits.indexOf(unit) !== -1 &&

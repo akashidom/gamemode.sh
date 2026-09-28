@@ -21,6 +21,9 @@ case "$1" in
       tlpctl get | tee "$statefile"
     fi
     tlpctl set "$state"
+
+    cp /etc/thinkfan.d/gaming.yaml /etc/thinkfan.yaml
+    systemctl reload thinkfan
     ;;
   end)
     echo "Ending gamemode..."
@@ -28,6 +31,9 @@ case "$1" in
       tlpctl set "$(cat "$statefile")"
       rm "$statefile"
     fi
+
+    cp /etc/thinkfan.d/quiet.yaml /etc/thinkfan.yaml
+    systemctl reload thinkfan
     ;;
   *)
     echo "Invalid argument: $1"
