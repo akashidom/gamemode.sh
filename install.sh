@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
 enable_colors() {
     # prefer terminal safe colored and bold text when tput is supported
@@ -51,6 +51,42 @@ die() {
 }
 
 if [ "$EUID" -ne 0 ]; then
-    die "Please, run script as root"
+    die "Please, run script as root or with sudo privileges"
 fi
 
+info "Copying files to appropriate locations..."
+
+sudo -u $SUDO_USER mkdir -pv $SUDO_HOME/.local/bin
+sudo -u $SUDO_USER mkdir -pv $SUDO_HOME/.config
+mkdir -pv /etc
+mkdir -pv /etc/polkit-1/rules.d
+
+sudo -u $SUDO_USER cp -v $PWD/gamemode.sh $SUDO_HOME/.local/bin/gamemode.sh
+sudo -u $SUDO_USER cp -v $PWD/gamemode.ini $SUDO_HOME/.config/gamemode.ini
+cp -rv $PWD/throttled.d /etc/throttled.d
+cp -rv $PWD/thinkfan.d /etc/thinkfan.d
+cp -v $PWD/90-gamemode-sh.rules /etc/polkit-1/rules.d/90-gamemode-sh.rules
+
+info "Installing packages"
+
+systemctl disable power-profiles-daemon --now || true
+pacman -Rns power-profiles-daemon --noconfirm || true
+pacman -S tlp tlp-pd throttled upower --noconfirm --needed
+if command -v paru &>/dev/null; then
+    paru -S thinkfan --noconfirm --needed
+elif command -v yay &>/dev/null; then
+    yay -S thinkfan --noconfirm --needed
+elif command -v pacman &>/dev/null; then
+    pacman -S paru --noconfirm --needed
+    paru -S thinkfan --noconfirm --needed
+else
+    die "No supported package manager found. Please install thinkfan manually."
+fi
+
+info "Linking binary"
+ln -sfv /usr/bin/tlpctl /usr/local/bin/powerprofilesctl
+
+info "Enabling services"
+systemctl enable --now tlp tlp-pd throttled thinkfan upower
+
+msg "Installation complete. You can now use gamemode.sh to start and end gamemode."
